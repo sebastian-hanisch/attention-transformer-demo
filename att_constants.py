@@ -28,8 +28,9 @@ PRESETS = {
     "lang": dict(
         label="Lange Sequenz — Training bleibt schwer",
         T=150, hidden=8, n_train=60, n_test=40, noise=0.3, eta=0.3, epochs=60, seed=0,
-        help="Die Empfindlichkeit auf die Signalposition bleibt strukturell hoch (siehe "
-             "Sensitivitäts-Chart) - aber dieses einfache Training (ein Kopf, keine "
-             "Mini-Batches) findet hier trotzdem oft keine Lösung.",
+        help="Die Empfindlichkeit auf die Signalposition fällt bei Attention viel langsamer als beim "
+             "RNN (siehe Sensitivitäts-Chart, eine feste Initialisierung) - aber in der "
+             "Erfolgsquoten-Messung erreicht bei T=150 keine von 6 Initialisierungen 90 % "
+             "Testgenauigkeit (ein Kopf, keine Mini-Batches).",
     ),
 }

@@ -5,9 +5,10 @@ Sebastian Hanisch - Operations Research und Machine Learning
 Stück 6 (LETZTES) der "Neuronale Netze"-Reihe der "Konzepte"-Reihe:
 Perceptron -> MLP+Backpropagation -> {CNN, RNN -> LSTM -> Attention/Transformer}.
 RNN und LSTM müssen Information schrittweise durch die Zeit WEITERREICHEN.
-Attention (Vaswani et al. 2017) gibt jedem Ausgabeschritt direkten
-Zugriff auf JEDEN Eingabeschritt, ohne Rekursion - die "wie weit muss
-Information wandern"-Frage verschwindet strukturell.
+Attention gibt der Ausgabe direkten Zugriff auf JEDEN Eingabeschritt, ohne
+Rekursion - die "wie weit muss Information wandern"-Frage verschwindet
+strukturell. Gebaut ist der Kern mit einer gelernten Anfrage (Bausteine nach
+Vaswani u. a. 2017), keine Self-Attention und kein vollständiger Transformer.
 
 Lauffähig mit: streamlit run app.py
 """
@@ -60,9 +61,10 @@ st.title("🧠 Attention/Transformer — Zugriff statt Weitergabe")
 st.markdown(
     "RNN (Stück 4) und LSTM (Stück 5) müssen Information über Zwischenzustände Schritt für "
     "Schritt durch die Zeit **weiterreichen** - das kostet Gradientenkraft (RNN: exponentiell, "
-    "LSTM: langsamer, aber immer noch). **Attention** (Vaswani et al. 2017) berechnet die "
+    "LSTM: langsamer, aber immer noch). **Attention** (Bausteine nach Vaswani u. a. 2017) berechnet die "
     "Ausgabe stattdessen als gewichtete Summe über ALLE Zeitschritte gleichzeitig - **direkter "
-    "Zugriff statt Weitergabe.** Das ist das letzte Stück der Neuronale-Netze-Reihe."
+    "Zugriff statt Weitergabe.** Gebaut ist nur dieser Kern mit einer gelernten Anfrage, kein "
+    "vollständiger Transformer. Das ist das letzte Stück der Neuronale-Netze-Reihe."
 )
 
 # erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/attention-transformer-erklaert.json, nicht von Hand ändern)
@@ -87,7 +89,9 @@ with st.expander("So funktioniert Attention", expanded=True):
         "1. Jede Position bekommt einen Schlüssel $k_t$ und einen Wert $v_t$ (aus der "
         "Einbettung + einer festen Positionskodierung).\n"
         "2. Eine gelernte Anfrage $q$ vergleicht sich mit JEDEM Schlüssel: "
-        "$\\alpha_t=\\text{softmax}_t(q\\cdot k_t/\\sqrt{d})$.\n"
+        "$\\alpha_t=\\text{softmax}_t(q\\cdot k_t/\\sqrt{d})$. Die Anfrage ist ein eigener gelernter "
+        "Vektor und wird nicht aus der Eingabe berechnet (Attention-Pooling). In der Self-Attention des "
+        "Transformers kommen auch die Anfragen aus der Eingabe.\n"
         "3. Ausgabe: $\\text{out}=\\sum_t \\alpha_t v_t$ - eine gewichtete Summe über ALLE "
         "Positionen in EINEM Schritt, keine Rekursion.\n"
         "4. Das ist der Unterschied zu RNN/LSTM: der Rechenweg von jeder Position zur Ausgabe "
@@ -171,7 +175,8 @@ st.caption(
     "in float64 noch darstellbar, aber praktisch null) - beim LSTM viel langsamer, aber auch "
     "geometrisch fallend. Bei Attention fällt "
     "es nur MILDE (durch die Softmax-Mittelung über mehr Positionen verdünnt) und bleibt auch "
-    "bei T=1200 eine normale, benutzbare Zahl."
+    "bei T=1200 eine normale, benutzbare Zahl. Andere Initialisierungen streuen stark: Die "
+    "Reihenfolge RNN < LSTM < Attention gilt nicht für jede."
 )
 
 st.markdown("---")
@@ -183,9 +188,8 @@ st.plotly_chart(viz.build_t_sweep_figure(sweep), key="t_sweep_chart", use_contai
 st.caption(
     "Ehrlicher Befund: die viel mildere Verdünnung übersetzt sich NICHT automatisch in "
     "zuverlässiges Training bei jedem T - bei diesem einfachen Aufbau (ein Kopf, keine "
-    "Mini-Batches) sinkt die Erfolgsquote mit wachsendem T trotzdem, nur langsamer und "
-    "aus einem anderen Grund als beim RNN (hier: mehr konkurrierende Positionen erschweren das "
-    "Schärfen der Attention, keine exponentielle Gradientenkatastrophe)."
+    "Mini-Batches) sinkt die Erfolgsquote mit wachsendem T trotzdem. Ein exponentieller "
+    "Gradientenschwund wie beim RNN ist nicht der Grund; woran es liegt, ist nicht gemessen."
 )
 
 st.subheader("🚧 Wo die Annahmen enden")
@@ -241,10 +245,10 @@ konzentriert ($\alpha_j\approx1$, alle anderen $\approx0$), muss $\text{out}\app
         "(arXiv:1706.03762)."
     )
     st.markdown(
-        "**SOTA-Hinweis 2026:** Transformer bleibt weiterhin die dominante Architektur - "
-        "praktisch jedes große Sprachmodell baut darauf auf. Mamba/State-Space-Modelle "
-        "(Gu & Dao 2023/2024) bieten lineare statt quadratische Komplexität in der "
-        "Sequenzlänge und sind ein zunehmend ernstgenommener Ausblick - bewusst nicht gebaut."
+        "**Ausblick:** In der Self-Attention stellt jede Position eine Anfrage, der Rechenaufwand "
+        "wächst quadratisch mit der Länge (Vaswani u. a. 2017, Tabelle 1). Das State-Space-Modell "
+        "Mamba (Gu & Dao 2023) wächst nach Angabe der Autoren linear. Beides ist hier nicht "
+        "gemessen und nicht gebaut; diese Demo hat nur eine Anfrage."
     )
     st.caption(
         "Implementiert in `att_model.py` (Attention, RNN-/LSTM-Referenzen), `att_scenario.py` "

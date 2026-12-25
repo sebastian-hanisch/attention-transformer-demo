@@ -6,6 +6,7 @@ import pytest
 
 import att_constants as C
 import att_evaluation as ev
+import att_model as m
 
 
 @pytest.fixture(scope="module")
@@ -37,8 +38,22 @@ def test_claim_sensitivity_ordering_holds_across_all_T(sensitivity_rows):
     """RNN faellt am schnellsten, Attention am langsamsten - ueber den ganzen
     gemessenen Bereich, nicht nur an den Endpunkten."""
     for row in sensitivity_rows:
-        if row["T"] >= 40:  # bei sehr kurzem T noch keine klare Trennung
+        if row["T"] >= 10:  # bei T=2 liegt das LSTM unter dem RNN
             assert row["rnn"] <= row["lstm"] <= row["attention"] + 1e-12
+        else:
+            assert row["lstm"] < row["rnn"]
+
+
+def test_claim_sensitivity_ordering_is_not_a_property_of_every_initialisation():
+    """README: mit den Seeds 0 bis 7 ist RNN <= LSTM <= Attention bei T=40 in fünf, bei T=1200 in zwei von acht Fällen verletzt."""
+    for T, verletzt in ((40, 5), (1200, 2)):
+        n = 0
+        for seed in range(8):
+            rnn = m.sensitivity_to_signal(m.RNN(C.HIDDEN_DEFAULT, seed=seed), T)
+            lstm = m.sensitivity_to_signal(m.LSTM(C.HIDDEN_DEFAULT, seed=seed), T)
+            att = m.sensitivity_to_signal(m.Attention(C.HIDDEN_DEFAULT, seed=seed), T)
+            n += not (rnn <= lstm <= att)
+        assert n == verletzt, T
 
 
 def test_claim_t_sweep_short_T_succeeds(t_sweep_rows):

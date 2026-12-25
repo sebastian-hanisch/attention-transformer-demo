@@ -1,6 +1,8 @@
-"""Einschichtige Self-Attention (Vaswani et al. 2017, ein Kopf) mit
-Rueckwaertspass von Hand, plus RNN- und LSTM-Referenzen (eigenstaendige
-Kopien aus Stueck 4/5) fuer den direkten Vergleich.
+"""Einschichtige Attention mit EINER gelernten Anfrage (ein Kopf;
+Attention-Pooling, keine Self-Attention) mit Rueckwaertspass von Hand, plus
+RNN- und LSTM-Referenzen (eigenstaendige Kopien aus Stueck 4/5) fuer den
+direkten Vergleich. Schluessel, Werte, skaliertes Punktprodukt und
+Sinus-Positionskodierung nach Vaswani et al. 2017.
 
 Architektur: Eingabe-Einbettung + feste sinusfoermige Positionskodierung,
 Schluessel/Werte an JEDER Position, EINE gelernte (nicht aus der Eingabe
